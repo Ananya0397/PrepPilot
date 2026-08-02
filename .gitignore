@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# Build folders
+dist/
+
+# Environment variables
+.env
+
+# Logs
+*.log

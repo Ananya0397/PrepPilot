@@ -5,14 +5,35 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
     const navigate = useNavigate();
-  function handleLogin(e: React.FormEvent) {
+
+    async function handleLogin(e: React.FormEvent) {
   e.preventDefault();
+
   if (email.trim() === "" || password.trim() === "") {
     alert("Please fill all fields");
-  } else {
-    navigate("/dashboard");
+    return;
   }
+
+  const response = await fetch("http://localhost:5000/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email,
+      password,
+    }),
+  });
+const data = await response.json();
+
+if (data.success) {
+  navigate("/dashboard");
+} else {
+  alert(data.message);
 }
+}
+  
+
   return (
     <div className="login-container">
       <div className="login-card">
