@@ -7,7 +7,8 @@ function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
     const navigate = useNavigate();
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
+    console.log("🚀 handleLogin started");
   e.preventDefault();
   if (name.trim()===""||email.trim() === "" || password.trim() === ""||confirmPassword.trim()==="") {
     alert("Please fill all fields");
@@ -17,7 +18,27 @@ function RegisterPage() {
     alert("Password does not match")
     return;
   }
-    navigate("/dashboard");
+  console.log("Register button clicked");
+    const response = await fetch("http://localhost:5000/register", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    name,
+    email,
+    password,
+  }),
+});
+
+const data = await response.json();
+
+if (data.success) {
+  alert(data.message);
+  navigate("/login");
+} else {
+  alert(data.message);
+}
   }
 
   return (
