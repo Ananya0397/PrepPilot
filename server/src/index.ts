@@ -3,10 +3,12 @@ import cors from "cors";
 import bcrypt from "bcrypt";
 import pool from "./config/db";
 import jwt from "jsonwebtoken";
+import multer from "multer";
 import authMiddleware from "./middleware/authMiddleware";
 
 const app = express();
 const PORT = 5000;
+const upload = multer({ dest: "uploads/" });
 const JWT_SECRET = "preppilot_secret_key";
 
 app.use(cors());
@@ -107,6 +109,43 @@ pool.query("SELECT NOW()")
     message: "Welcome to your dashboard!",
   });
 });
+
+app.post(
+  "/upload-resume",
+  authMiddleware,
+  upload.single("resume"),
+  async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "No resume uploaded",
+      });
+    }
+
+    const userId = (req as any).user.userId;
+
+    try {
+      await pool.query(
+        "INSERT INTO resumes (user_id, filename, filepath) VALUES ($1, $2, $3)",
+        [userId, req.file.originalname, req.file.path]
+      );
+
+      console.log("Resume saved for user:", userId);
+
+      res.json({
+        success: true,
+        message: "Resume uploaded and saved successfully!",
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+        message: "Failed to save resume information",
+      });
+    }
+  }
+);
 
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on http://localhost:${PORT}`);
