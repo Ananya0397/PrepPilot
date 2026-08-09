@@ -27,6 +27,8 @@ function LoginPage() {
 const data = await response.json();
 
 if (data.success) {
+  localStorage.setItem("token", data.token);
+
   navigate("/dashboard");
 } else {
   alert(data.message);

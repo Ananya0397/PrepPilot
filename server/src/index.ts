@@ -1,9 +1,13 @@
 import express from "express";
 import cors from "cors";
+import bcrypt from "bcrypt";
 import pool from "./config/db";
+import jwt from "jsonwebtoken";
+import authMiddleware from "./middleware/authMiddleware";
 
 const app = express();
 const PORT = 5000;
+const JWT_SECRET = "preppilot_secret_key";
 
 app.use(cors());
 app.use(express.json());
@@ -16,24 +20,63 @@ app.get("/hello", (req, res) => {
   res.send("Hello from PrepPilot Backend!");
 });
 
-app.post("/login", (req, res) => {
-  console.log("Request Body:", req.body);
+app.post("/login", async (req, res) => {
+  const { email, password } = req.body;
 
-  res.json({
-    success: true,
-    message: "Login Successful!",
-  });
+  try {
+    const result = await pool.query(
+      "SELECT * FROM users WHERE email = $1",
+      [email]
+      
+    );
+console.log(result.rows);
+    if (result.rows.length === 0) {
+      return res.json({
+        success: false,
+        message: "User not found!",
+      });
+    }
+
+    const user = result.rows[0];
+    console.log("User found:", user);
+
+    const passwordMatch = await bcrypt.compare(password, user.password);
+   if (!passwordMatch) {
+      return res.json({
+        success: false,
+        message: "Incorrect password!",
+      });
+    }
+    const token = jwt.sign(
+  { userId: user.id },
+  JWT_SECRET,
+  { expiresIn: "1h" }
+);
+    res.json({
+      success: true,
+      message: "Login Successful!",
+      token,
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server Error!",
+    });
+  }
 });
 
 app.post("/register", async (req, res) => {
   console.log("Register API hit");
   console.log(req.body);
   const { name, email, password } = req.body;
-
+  const hashedPassword = await bcrypt.hash(password, 10);
   try {
     await pool.query(
       "INSERT INTO users (name, email, password) VALUES ($1, $2, $3)",
-      [name, email, password]
+      [name, email, hashedPassword]
     );
 
     res.json({
@@ -58,6 +101,12 @@ pool.query("SELECT NOW()")
   .catch((err) => {
     console.error("❌ Database Error:", err);
   });
+  app.get("/dashboard", authMiddleware, (req, res) => {
+  res.json({
+    success: true,
+    message: "Welcome to your dashboard!",
+  });
+});
 
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on http://localhost:${PORT}`);
