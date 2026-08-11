@@ -4,11 +4,20 @@ import bcrypt from "bcrypt";
 import pool from "./config/db";
 import jwt from "jsonwebtoken";
 import multer from "multer";
+import path from "path";
+import { PDFParse } from "pdf-parse";
 import authMiddleware from "./middleware/authMiddleware";
 
 const app = express();
 const PORT = 5000;
-const upload = multer({ dest: "uploads/" });
+const storage = multer.diskStorage({
+  destination: "uploads/",
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + "-" + file.originalname);
+  },
+});
+
+const upload = multer({ storage });
 const JWT_SECRET = "preppilot_secret_key";
 
 app.use(cors());
@@ -129,7 +138,20 @@ app.post(
         "INSERT INTO resumes (user_id, filename, filepath) VALUES ($1, $2, $3)",
         [userId, req.file.originalname, req.file.path]
       );
+      const fs = await import("fs/promises");
 
+const pdfBuffer = await fs.readFile(req.file.path);
+
+const parser = new PDFParse({
+  data: pdfBuffer,
+});
+
+const pdfData = await parser.getText();
+
+console.log("📄 Resume Text:");
+console.log(pdfData.text);
+
+await parser.destroy();
       console.log("Resume saved for user:", userId);
 
       res.json({
@@ -146,6 +168,63 @@ app.post(
     }
   }
 );
+app.get("/my-resume", authMiddleware, async (req, res) => {
+  const userId = (req as any).user.userId;
+
+  try {
+    const result = await pool.query(
+      "SELECT * FROM resumes WHERE user_id = $1 ORDER BY id DESC LIMIT 1",
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.json({
+        success: false,
+        message: "No resume found",
+      });
+    }
+
+    res.json({
+      success: true,
+      resume: result.rows[0],
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch resume",
+    });
+  }
+});
+app.get("/my-resume/file", authMiddleware, async (req, res) => {
+  const userId = (req as any).user.userId;
+
+  try {
+    const result = await pool.query(
+      "SELECT filepath FROM resumes WHERE user_id = $1 ORDER BY id DESC LIMIT 1",
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No resume found",
+      });
+    }
+
+    const filePath = path.resolve(result.rows[0].filepath);
+
+    res.sendFile(filePath);
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to open resume",
+    });
+  }
+});
 
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on http://localhost:${PORT}`);
