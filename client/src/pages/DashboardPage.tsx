@@ -3,6 +3,12 @@ import { useEffect, useState } from "react";
 function DashboardPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [resume, setResume] = useState<any>(null);
+  const [skills, setSkills] = useState<string[]>([]);
+  const [education, setEducation] = useState<string[]>([]);
+  const [projects, setProjects] = useState<string[]>([]);
+  const [experience, setExperience] = useState<string[]>([]);
+  const [certifications, setCertifications] = useState<string[]>([]);
+  const [score, setScore] = useState<number | null>(null);
 
   // Logout
   function handleLogout() {
@@ -42,9 +48,16 @@ function DashboardPage() {
     alert(data.message);
 
     // If upload was successful, fetch the latest resume
-    if (data.success) {
-      fetchResume();
-    }
+if (data.success) {
+  setSkills(data.skills);
+  setEducation(data.education);
+  setProjects(data.projects);
+  setExperience(data.experience);
+  setCertifications(data.certifications);
+  setScore(data.score);
+
+  fetchResume();
+}
   }
 
   // Get user's resume from backend
@@ -59,9 +72,41 @@ function DashboardPage() {
 
     const data = await response.json();
 
-    if (data.success) {
-      setResume(data.resume);
-    }
+  if (data.success) {
+  setResume(data.resume);
+
+  setSkills(
+    data.resume.skills
+      ? data.resume.skills.split(", ")
+      : []
+  );
+
+  setEducation(
+    data.resume.education
+      ? data.resume.education.split(", ")
+      : []
+  );
+
+  setProjects(
+    data.resume.projects
+      ? data.resume.projects.split(", ")
+      : []
+  );
+
+  setExperience(
+    data.resume.experience
+      ? data.resume.experience.split(", ")
+      : []
+  );
+
+  setCertifications(
+    data.resume.certifications
+      ? data.resume.certifications.split(", ")
+      : []
+  );
+
+  setScore(data.resume.score);
+}
   }
 
   // Check authentication + fetch resume
@@ -142,6 +187,28 @@ async function handleViewResume() {
     <button onClick={handleViewResume}>
       View Resume
     </button>
+  </div>
+)}
+{score !== null && (
+  <div>
+    <h2>📊 Resume Analysis</h2>
+
+    <h3>Resume Score: {score}/100</h3>
+
+    <h3>🧠 Skills</h3>
+    <p>{skills.join(", ") || "None detected"}</p>
+
+    <h3>🎓 Education</h3>
+    <p>{education.join(", ") || "None detected"}</p>
+
+    <h3>📁 Projects</h3>
+    <p>{projects.join(", ") || "None detected"}</p>
+
+    <h3>💼 Experience</h3>
+    <p>{experience.join(", ") || "None detected"}</p>
+
+    <h3>📜 Certifications</h3>
+    <p>{certifications.join(", ") || "None detected"}</p>
   </div>
 )}
 

@@ -1,0 +1,15 @@
+export const certificationKeywords = [
+  "Certification",
+  "Certifications",
+  "Certificate",
+  "Certificates",
+  "Coursera",
+  "Udemy",
+  "Cisco",
+  "Microsoft",
+  "AWS",
+  "Google",
+  "IBM",
+  "Deloitte",
+  "Infosys",
+];
