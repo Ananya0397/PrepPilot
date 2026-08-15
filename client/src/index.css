@@ -196,3 +196,310 @@ button:hover {
 .login-card button:hover {
     background: #1d4ed8;
 }
+/* =========================
+   PREPPILOT DASHBOARD
+   ========================= */
+
+.dashboard {
+  min-height: 100vh;
+  padding: 40px 7%;
+  background: #f5f7fb;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+  color: #1f2937;
+}
+
+/* Header */
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.dashboard-header h1 {
+  margin: 0;
+  font-size: 32px;
+  color: #111827;
+}
+
+.dashboard-header p {
+  margin-top: 8px;
+  color: #6b7280;
+  font-size: 16px;
+}
+
+/* Logout */
+
+.logout-button {
+  background: #ef4444;
+  color: white;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.logout-button:hover {
+  background: #dc2626;
+}
+
+/* General cards */
+
+.dashboard-card {
+  background: white;
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5e7eb;
+}
+
+.dashboard-card h2 {
+  margin-top: 0;
+  color: #111827;
+}
+
+.dashboard-card p {
+  color: #6b7280;
+}
+
+/* Upload section */
+
+.upload-card {
+  text-align: center;
+  padding: 35px;
+}
+
+.upload-card input[type="file"] {
+  margin: 20px 0;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+.selected-file {
+  font-weight: 600;
+  color: #374151 !important;
+}
+
+/* Buttons */
+
+.primary-button {
+  display: block;
+  margin: 10px auto 0;
+  padding: 12px 25px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.primary-button:hover {
+  background: #1d4ed8;
+}
+
+.secondary-button {
+  padding: 10px 18px;
+  background: #eef2ff;
+  color: #2563eb;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.secondary-button:hover {
+  background: #e0e7ff;
+}
+
+/* Resume */
+
+.resume-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.resume-name {
+  font-size: 17px;
+  font-weight: 600;
+  color: #111827 !important;
+  margin-bottom: 5px;
+}
+
+.success-text {
+  color: #16a34a !important;
+  font-size: 14px;
+}
+
+/* Analysis */
+
+.analysis-section {
+  margin-top: 35px;
+}
+
+.section-title {
+  font-size: 26px;
+  margin-bottom: 20px;
+  color: #111827;
+}
+
+/* Score card */
+
+.score-card {
+  background: white;
+  border-radius: 14px;
+  padding: 30px;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5e7eb;
+}
+
+/* Score circle */
+
+.score-circle {
+  width: 125px;
+  height: 125px;
+  min-width: 125px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  box-shadow: 0 6px 15px rgba(37, 99, 235, 0.25);
+}
+
+.score-circle span {
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.score-circle small {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.score-card h2 {
+  margin: 0 0 8px;
+  color: #111827;
+}
+
+.score-card p {
+  margin: 0;
+  color: #6b7280;
+}
+
+/* Analysis grid */
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+/* Analysis cards */
+
+.analysis-card {
+  background: white;
+  border-radius: 14px;
+  padding: 25px;
+  min-height: 130px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e5e7eb;
+  box-sizing: border-box;
+}
+
+.analysis-card h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #111827;
+  font-size: 18px;
+}
+
+.analysis-card p {
+  color: #6b7280;
+  line-height: 1.7;
+}
+
+/* Skills */
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-tag {
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #bfdbfe;
+}
+
+/* Suggestions */
+
+.suggestions-card {
+  background: white;
+  margin-top: 25px;
+  padding: 25px;
+  border-radius: 14px;
+  border-left: 5px solid #f59e0b;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+}
+
+.suggestions-card h2 {
+  margin-top: 0;
+  color: #111827;
+}
+
+.suggestions-card p {
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+  .dashboard {
+    padding: 25px 20px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .score-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .resume-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+}

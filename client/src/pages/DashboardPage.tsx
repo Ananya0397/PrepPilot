@@ -47,20 +47,19 @@ function DashboardPage() {
 
     alert(data.message);
 
-    // If upload was successful, fetch the latest resume
-if (data.success) {
-  setSkills(data.skills);
-  setEducation(data.education);
-  setProjects(data.projects);
-  setExperience(data.experience);
-  setCertifications(data.certifications);
-  setScore(data.score);
+    if (data.success) {
+      setSkills(data.skills);
+      setEducation(data.education);
+      setProjects(data.projects);
+      setExperience(data.experience);
+      setCertifications(data.certifications);
+      setScore(data.score);
 
-  fetchResume();
-}
+      fetchResume();
+    }
   }
 
-  // Get user's resume from backend
+  // Get user's resume
   async function fetchResume() {
     const token = localStorage.getItem("token");
 
@@ -72,44 +71,44 @@ if (data.success) {
 
     const data = await response.json();
 
-  if (data.success) {
-  setResume(data.resume);
+    if (data.success) {
+      setResume(data.resume);
 
-  setSkills(
-    data.resume.skills
-      ? data.resume.skills.split(", ")
-      : []
-  );
+      setSkills(
+        data.resume.skills
+          ? data.resume.skills.split(", ")
+          : []
+      );
 
-  setEducation(
-    data.resume.education
-      ? data.resume.education.split(", ")
-      : []
-  );
+      setEducation(
+        data.resume.education
+          ? data.resume.education.split(", ")
+          : []
+      );
 
-  setProjects(
-    data.resume.projects
-      ? data.resume.projects.split(", ")
-      : []
-  );
+      setProjects(
+        data.resume.projects
+          ? data.resume.projects.split(", ")
+          : []
+      );
 
-  setExperience(
-    data.resume.experience
-      ? data.resume.experience.split(", ")
-      : []
-  );
+      setExperience(
+        data.resume.experience
+          ? data.resume.experience.split(", ")
+          : []
+      );
 
-  setCertifications(
-    data.resume.certifications
-      ? data.resume.certifications.split(", ")
-      : []
-  );
+      setCertifications(
+        data.resume.certifications
+          ? data.resume.certifications.split(", ")
+          : []
+      );
 
-  setScore(data.resume.score);
-}
+      setScore(data.resume.score);
+    }
   }
 
-  // Check authentication + fetch resume
+  // Check authentication
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -128,95 +127,245 @@ if (data.success) {
 
     fetchResume();
   }, []);
-async function handleViewResume() {
-  const token = localStorage.getItem("token");
 
-  const response = await fetch("http://localhost:5000/my-resume/file", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  // View resume
+  async function handleViewResume() {
+    const token = localStorage.getItem("token");
 
-  if (!response.ok) {
-    alert("Could not open resume");
-    return;
+    const response = await fetch(
+      "http://localhost:5000/my-resume/file",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      alert("Could not open resume");
+      return;
+    }
+
+    const blob = await response.blob();
+
+    const fileUrl = URL.createObjectURL(blob);
+
+    window.open(fileUrl, "_blank");
   }
 
-  const blob = await response.blob();
-
-  const fileUrl = URL.createObjectURL(blob);
-
-  window.open(fileUrl, "_blank");
-}
-
   return (
-    <div>
-      <h1>Dashboard Page</h1>
+    <div className="dashboard">
 
-      <h2>Resume Upload</h2>
+      {/* Header */}
+      <div className="dashboard-header">
+        <div>
+          <h1>Welcome to PrepPilot 👋</h1>
+          <p>Analyze your resume and prepare for your placement journey.</p>
+        </div>
 
-      <input
-        type="file"
-        accept=".pdf"
-        onChange={handleFileChange}
-      />
+        <button
+          className="logout-button"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
+      </div>
 
-      {selectedFile && (
+
+      {/* Resume Upload */}
+      <div className="dashboard-card upload-card">
+
+        <h2>📄 Upload Your Resume</h2>
+
         <p>
-          Selected file: {selectedFile.name}
+          Upload your PDF resume to analyze your skills,
+          education, projects and experience.
         </p>
+
+        <input
+          type="file"
+          accept=".pdf"
+          onChange={handleFileChange}
+        />
+
+        {selectedFile && (
+          <p className="selected-file">
+            Selected: {selectedFile.name}
+          </p>
+        )}
+
+        <button
+          className="primary-button"
+          onClick={handleUpload}
+        >
+          Analyze Resume
+        </button>
+
+      </div>
+
+
+      {/* Current Resume */}
+      {resume && (
+        <div className="dashboard-card">
+
+          <h2>📑 My Resume</h2>
+
+          <div className="resume-info">
+
+            <div>
+              <p className="resume-name">
+                {resume.filename}
+              </p>
+
+              <p className="success-text">
+                ✓ Resume uploaded successfully
+              </p>
+            </div>
+
+            <button
+              className="secondary-button"
+              onClick={handleViewResume}
+            >
+              View Resume
+            </button>
+
+          </div>
+
+        </div>
       )}
 
-      <button onClick={handleUpload}>
-        Upload Resume
-      </button>
 
-      <hr />
+      {/* Resume Analysis */}
+      {score !== null && (
 
-      {/* Show saved resume */}
-    {resume && (
-  <div>
-    <h2>My Resume</h2>
+        <div className="analysis-section">
 
-    <p>
-      Filename: {resume.filename}
-    </p>
+          <h2 className="section-title">
+            📊 Resume Analysis
+          </h2>
 
-    <p>Resume uploaded successfully ✅</p>
+          {/* Score */}
+          <div className="score-card">
 
-    <button onClick={handleViewResume}>
-      View Resume
-    </button>
-  </div>
-)}
-{score !== null && (
-  <div>
-    <h2>📊 Resume Analysis</h2>
+            <div className="score-circle">
+              <span>{score}</span>
+              <small>/100</small>
+            </div>
 
-    <h3>Resume Score: {score}/100</h3>
+            <div>
+              <h2>
+                {score >= 80
+                  ? "Excellent Resume! 🎉"
+                  : score >= 60
+                  ? "Good Resume! 👍"
+                  : "Room for Improvement 💡"}
+              </h2>
 
-    <h3>🧠 Skills</h3>
-    <p>{skills.join(", ") || "None detected"}</p>
+              <p>
+                Your resume completeness score is {score}/100.
+              </p>
+            </div>
 
-    <h3>🎓 Education</h3>
-    <p>{education.join(", ") || "None detected"}</p>
+          </div>
 
-    <h3>📁 Projects</h3>
-    <p>{projects.join(", ") || "None detected"}</p>
 
-    <h3>💼 Experience</h3>
-    <p>{experience.join(", ") || "None detected"}</p>
+          {/* Analysis Cards */}
+          <div className="analysis-grid">
 
-    <h3>📜 Certifications</h3>
-    <p>{certifications.join(", ") || "None detected"}</p>
-  </div>
-)}
+            {/* Skills */}
+            <div className="analysis-card">
+              <h3>🧠 Skills</h3>
 
-      <br />
+              <div className="skill-list">
+                {skills.length > 0 ? (
+                  skills.map((skill, index) => (
+                    <span key={index} className="skill-tag">
+                      {skill}
+                    </span>
+                  ))
+                ) : (
+                  <p>None detected</p>
+                )}
+              </div>
+            </div>
 
-      <button onClick={handleLogout}>
-        Logout
-      </button>
+
+            {/* Education */}
+            <div className="analysis-card">
+              <h3>🎓 Education</h3>
+
+              <p>
+                {education.length > 0
+                  ? education.join(", ")
+                  : "None detected"}
+              </p>
+            </div>
+
+
+            {/* Projects */}
+            <div className="analysis-card">
+              <h3>📁 Projects</h3>
+
+              <p>
+                {projects.length > 0
+                  ? projects.join(", ")
+                  : "None detected"}
+              </p>
+            </div>
+
+
+            {/* Experience */}
+            <div className="analysis-card">
+              <h3>💼 Experience</h3>
+
+              <p>
+                {experience.length > 0
+                  ? experience.join(", ")
+                  : "None detected"}
+              </p>
+            </div>
+
+
+            {/* Certifications */}
+            <div className="analysis-card">
+              <h3>📜 Certifications</h3>
+
+              <p>
+                {certifications.length > 0
+                  ? certifications.join(", ")
+                  : "None detected"}
+              </p>
+            </div>
+
+          </div>
+
+
+          {/* Suggestions */}
+          <div className="suggestions-card">
+
+            <h2>💡 Suggestions</h2>
+
+            {score < 80 && (
+              <p>
+                Your resume has room for improvement.
+                Consider adding more projects, certifications
+                or experience.
+              </p>
+            )}
+
+            {score >= 80 && (
+              <p>
+                Great job! Your resume has strong coverage
+                across the major sections. Keep building your
+                skills and experience.
+              </p>
+            )}
+
+          </div>
+
+        </div>
+      )}
+
     </div>
   );
 }

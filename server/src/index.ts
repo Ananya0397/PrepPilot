@@ -6,16 +6,21 @@ import jwt from "jsonwebtoken";
 import multer from "multer";
 import path from "path";
 import { PDFParse } from "pdf-parse";
+
 import { skills } from "./utils/skills";
 import { calculateResumeScore } from "./utils/resumeScore";
-import { certificationKeywords } from "./utils/certifications";
-import { experienceKeywords } from "./utils/experience";
-import { projectKeywords } from "./utils/projects";
+import { extractCertifications } from "./utils/certifications";
+import { extractExperience } from "./utils/experience";
+import { extractProjects } from "./utils/projects";
 import { educationKeywords } from "./utils/education";
+
 import authMiddleware from "./middleware/authMiddleware";
 
 const app = express();
 const PORT = 5000;
+
+
+// ==================== FILE UPLOAD ====================
 
 const storage = multer.diskStorage({
   destination: "uploads/",
@@ -26,7 +31,13 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
+
+// ==================== JWT ====================
+
 const JWT_SECRET = "preppilot_secret_key";
+
+
+// ==================== MIDDLEWARE ====================
 
 app.use(cors());
 app.use(express.json());
@@ -105,9 +116,10 @@ app.post("/register", async (req, res) => {
 
   const { name, email, password } = req.body;
 
-  const hashedPassword = await bcrypt.hash(password, 10);
-
   try {
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     await pool.query(
       "INSERT INTO users (name, email, password) VALUES ($1, $2, $3)",
       [name, email, hashedPassword]
@@ -143,15 +155,21 @@ pool.query("SELECT NOW()")
 
 // ==================== PROTECTED DASHBOARD ====================
 
-app.get("/dashboard", authMiddleware, (req, res) => {
-  res.json({
-    success: true,
-    message: "Welcome to your dashboard!",
-  });
-});
+app.get(
+  "/dashboard",
+  authMiddleware,
+  (req, res) => {
+
+    res.json({
+      success: true,
+      message: "Welcome to your dashboard!",
+    });
+
+  }
+);
 
 
-// ==================== UPLOAD RESUME ====================
+// ==================== UPLOAD + ANALYZE RESUME ====================
 
 app.post(
   "/upload-resume",
@@ -170,128 +188,202 @@ app.post(
 
     try {
 
-      // Read uploaded PDF
+      // ==================== READ PDF ====================
+
       const fs = await import("fs/promises");
 
-      const pdfBuffer = await fs.readFile(req.file.path);
+      const pdfBuffer = await fs.readFile(
+        req.file.path
+      );
 
-      // Extract text from PDF
+
+      // ==================== EXTRACT PDF TEXT ====================
+
       const parser = new PDFParse({
         data: pdfBuffer,
       });
 
       const pdfData = await parser.getText();
 
-      console.log("📄 Resume Text:");
-      console.log(pdfData.text);
+      console.log("📄 Resume text extracted successfully");
 
 
       // ==================== SKILL DETECTION ====================
 
       const resumeText = pdfData.text.toLowerCase();
 
-      const foundSkills = skills.filter((skill) =>
-        resumeText.includes(skill.toLowerCase())
-      );
-      const foundEducation = educationKeywords.filter((keyword) =>
-  resumeText.includes(keyword.toLowerCase())
-);
-   console.log("🧠 Skills Found:");
+      const foundSkills = skills.filter((skill) => {
+
+        const escapedSkill = skill.replace(
+          /[.*+?^${}()|[\]\\]/g,
+          "\\$&"
+        );
+
+        const regex = new RegExp(
+          `\\b${escapedSkill}\\b`,
+          "i"
+        );
+
+        return regex.test(pdfData.text);
+
+      });
+
+
+      console.log("🧠 Skills Found:");
       console.log(foundSkills);
 
-console.log("🎓 Education Found:");
-console.log(foundEducation);
-const foundProjects = projectKeywords.filter((keyword) =>
-  resumeText.includes(keyword.toLowerCase())
-);
 
-console.log("📁 Projects Found:");
-console.log(foundProjects);
-const foundExperience = experienceKeywords.filter((keyword) =>
-  resumeText.includes(keyword.toLowerCase())
-);
+      // ==================== EDUCATION DETECTION ====================
 
-console.log("💼 Experience Found:");
-console.log(foundExperience);
-const foundCertifications = certificationKeywords.filter((keyword) =>
-  resumeText.includes(keyword.toLowerCase())
-);
+      const foundEducation =
+        educationKeywords.filter((keyword) =>
+          resumeText.includes(
+            keyword.toLowerCase()
+          )
+        );
 
-console.log("📜 Certifications Found:");
-console.log(foundCertifications);
-const resumeScore = calculateResumeScore(
-  foundSkills,
-  foundEducation,
-  foundProjects,
-  foundExperience,
-  foundCertifications
-);
+      console.log("🎓 Education Found:");
+      console.log(foundEducation);
 
-console.log("📊 Resume Score:", resumeScore + "/100");
 
-      // Destroy PDF parser
+      // ==================== PROJECT DETECTION ====================
+
+      const foundProjects =
+        extractProjects(pdfData.text);
+
+      console.log("📁 Projects Found:");
+      console.log(foundProjects);
+
+
+      // ==================== EXPERIENCE DETECTION ====================
+
+      const foundExperience =
+        extractExperience(pdfData.text);
+
+      console.log("💼 Experience Found:");
+      console.log(foundExperience);
+
+
+      // ==================== CERTIFICATION DETECTION ====================
+
+      const foundCertifications =
+        extractCertifications(pdfData.text);
+
+      console.log("📜 Certifications Found:");
+      console.log(foundCertifications);
+
+
+      // ==================== RESUME SCORE ====================
+
+      const resumeScore =
+        calculateResumeScore(
+          foundSkills,
+          foundEducation,
+          foundProjects,
+          foundExperience,
+          foundCertifications
+        );
+
+      console.log(
+        "📊 Resume Score:",
+        resumeScore + "/100"
+      );
+
+
+      // ==================== DESTROY PDF PARSER ====================
+
       await parser.destroy();
 
 
- // Convert analysis results to strings
-const skillsText = foundSkills.join(", ");
-const educationText = foundEducation.join(", ");
-const projectsText = foundProjects.join(", ");
-const experienceText = foundExperience.join(", ");
-const certificationsText = foundCertifications.join(", ");
+      // ==================== CONVERT ARRAYS TO TEXT ====================
+
+      const skillsText =
+        foundSkills.join(", ");
+
+      const educationText =
+        foundEducation.join(", ");
+
+      const projectsText =
+        foundProjects.join(", ");
+
+      const experienceText =
+        foundExperience.join(", ");
+
+      const certificationsText =
+        foundCertifications.join(", ");
 
 
-// ==================== SAVE TO DATABASE ====================
+      // ==================== SAVE TO DATABASE ====================
 
-await pool.query(
-  `INSERT INTO resumes
-  (
-    user_id,
-    filename,
-    filepath,
-    skills,
-    education,
-    projects,
-    experience,
-    certifications,
-    score
-  )
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-  [
-    userId,
-    req.file.originalname,
-    req.file.path,
-    skillsText,
-    educationText,
-    projectsText,
-    experienceText,
-    certificationsText,
-    resumeScore,
-  ]
-);
+      await pool.query(
+        `INSERT INTO resumes
+        (
+          user_id,
+          filename,
+          filepath,
+          skills,
+          education,
+          projects,
+          experience,
+          certifications,
+          score
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [
+          userId,
+          req.file.originalname,
+          req.file.path,
+          skillsText,
+          educationText,
+          projectsText,
+          experienceText,
+          certificationsText,
+          resumeScore,
+        ]
+      );
 
-      console.log("Resume saved for user:", userId);
+
+      console.log(
+        "✅ Resume saved for user:",
+        userId
+      );
+
+
+      // ==================== SEND RESULT TO FRONTEND ====================
 
       res.json({
-  success: true,
-  message: "Resume uploaded and analyzed successfully!",
-  skills: foundSkills,
-  education: foundEducation,
-  projects: foundProjects,
-  experience: foundExperience,
-  certifications: foundCertifications,
-  score: resumeScore,
-});
+        success: true,
+        message:
+          "Resume uploaded and analyzed successfully!",
+
+        skills: foundSkills,
+
+        education: foundEducation,
+
+        projects: foundProjects,
+
+        experience: foundExperience,
+
+        certifications: foundCertifications,
+
+        score: resumeScore,
+      });
 
     } catch (error) {
 
-      console.error(error);
+      console.error(
+        "❌ Resume processing error:",
+        error
+      );
 
       res.status(500).json({
         success: false,
-        message: "Failed to upload and analyze resume",
+        message:
+          "Failed to upload and analyze resume",
       });
+
     }
+
   }
 );
 
@@ -303,7 +395,8 @@ app.get(
   authMiddleware,
   async (req, res) => {
 
-    const userId = (req as any).user.userId;
+    const userId =
+      (req as any).user.userId;
 
     try {
 
@@ -316,12 +409,16 @@ app.get(
         [userId]
       );
 
+
       if (result.rows.length === 0) {
+
         return res.json({
           success: false,
           message: "No resume found",
         });
+
       }
+
 
       res.json({
         success: true,
@@ -334,12 +431,14 @@ app.get(
 
       res.status(500).json({
         success: false,
-        message: "Failed to fetch resume",
+        message:
+          "Failed to fetch resume",
       });
+
     }
+
   }
 );
-
 
 
 // ==================== VIEW RESUME FILE ====================
@@ -349,7 +448,8 @@ app.get(
   authMiddleware,
   async (req, res) => {
 
-    const userId = (req as any).user.userId;
+    const userId =
+      (req as any).user.userId;
 
     try {
 
@@ -362,16 +462,22 @@ app.get(
         [userId]
       );
 
+
       if (result.rows.length === 0) {
+
         return res.status(404).json({
           success: false,
           message: "No resume found",
         });
+
       }
 
-      const filePath = path.resolve(
-        result.rows[0].filepath
-      );
+
+      const filePath =
+        path.resolve(
+          result.rows[0].filepath
+        );
+
 
       res.sendFile(filePath);
 
@@ -381,9 +487,12 @@ app.get(
 
       res.status(500).json({
         success: false,
-        message: "Failed to open resume",
+        message:
+          "Failed to open resume",
       });
+
     }
+
   }
 );
 
@@ -391,7 +500,9 @@ app.get(
 // ==================== START SERVER ====================
 
 app.listen(PORT, () => {
+
   console.log(
     `🚀 Server is running on http://localhost:${PORT}`
   );
+
 });
