@@ -13,7 +13,7 @@ import { extractCertifications } from "./utils/certifications";
 import { extractExperience } from "./utils/experience";
 import { extractProjects } from "./utils/projects";
 import { educationKeywords } from "./utils/education";
-
+import { generateRecommendations } from "./utils/recommendations";
 import authMiddleware from "./middleware/authMiddleware";
 
 const app = express();
@@ -283,7 +283,17 @@ app.post(
           foundExperience,
           foundCertifications
         );
+      const recommendations =
+  generateRecommendations(
+    foundSkills,
+    foundEducation,
+    foundProjects,
+    foundExperience,
+    foundCertifications
+  );
 
+console.log("💡 Recommendations:");
+console.log(recommendations);
       console.log(
         "📊 Resume Score:",
         resumeScore + "/100"
@@ -367,6 +377,7 @@ app.post(
         certifications: foundCertifications,
 
         score: resumeScore,
+        recommendations: recommendations,
       });
 
     } catch (error) {
