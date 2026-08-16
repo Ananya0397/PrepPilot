@@ -15,6 +15,7 @@ import { extractProjects } from "./utils/projects";
 import { educationKeywords } from "./utils/education";
 import { generateRecommendations } from "./utils/recommendations";
 import authMiddleware from "./middleware/authMiddleware";
+import { matchJobRoles } from "./utils/jobMatcher";
 
 const app = express();
 const PORT = 5000;
@@ -231,7 +232,12 @@ app.post(
 
       console.log("🧠 Skills Found:");
       console.log(foundSkills);
+      // ==================== JOB ROLE MATCHING ====================
 
+const jobMatches = matchJobRoles(foundSkills);
+
+console.log("🎯 Job Role Matches:");
+console.log(jobMatches);
 
       // ==================== EDUCATION DETECTION ====================
 
@@ -321,7 +327,10 @@ console.log(recommendations);
 
       const certificationsText =
         foundCertifications.join(", ");
-
+const recommendationsText =
+  recommendations.join(" || ");
+  const jobMatchesText =
+  JSON.stringify(jobMatches);
 
       // ==================== SAVE TO DATABASE ====================
 
@@ -336,9 +345,11 @@ console.log(recommendations);
           projects,
           experience,
           certifications,
-          score
+          score,
+          recommendations,
+          job_matches
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
         [
           userId,
           req.file.originalname,
@@ -349,6 +360,8 @@ console.log(recommendations);
           experienceText,
           certificationsText,
           resumeScore,
+          recommendationsText,
+          jobMatchesText
         ]
       );
 
@@ -378,6 +391,7 @@ console.log(recommendations);
 
         score: resumeScore,
         recommendations: recommendations,
+        jobMatches: jobMatches,
       });
 
     } catch (error) {

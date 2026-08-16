@@ -369,39 +369,44 @@ button:hover {
 /* Score circle */
 
 .score-circle {
-  width: 125px;
-  height: 125px;
-  min-width: 125px;
+  width: 150px;
+  height: 150px;
+
   border-radius: 50%;
-  background: #2563eb;
-  color: white;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
+  background: conic-gradient(
+    #22c55e calc(var(--score) * 1%),
+    #e2e8f0 0
+  );
+}
+
+.score-inner {
+  width: 115px;
+  height: 115px;
+
+  border-radius: 50%;
+  background: white;
+
+  display: flex;
   flex-direction: column;
-  box-shadow: 0 6px 15px rgba(37, 99, 235, 0.25);
+  align-items: center;
+  justify-content: center;
 }
 
-.score-circle span {
-  font-size: 36px;
+.score-inner span {
+  font-size: 34px;
   font-weight: 700;
+  color: #0f172a;
 }
 
-.score-circle small {
-  font-size: 14px;
-  opacity: 0.9;
+.score-inner small {
+  font-size: 13px;
+  color: #64748b;
 }
-
-.score-card h2 {
-  margin: 0 0 8px;
-  color: #111827;
-}
-
-.score-card p {
-  margin: 0;
-  color: #6b7280;
-}
-
 /* Analysis grid */
 
 .analysis-grid {
@@ -502,4 +507,373 @@ button:hover {
     gap: 15px;
   }
 
+}
+/* =========================
+   RECOMMENDATIONS
+========================= */
+
+.recommendations-section {
+  margin-top: 30px;
+}
+
+.recommendations-section h3 {
+  margin-bottom: 18px;
+  font-size: 20px;
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recommendation-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 18px;
+  transition: 0.2s ease;
+}
+
+.recommendation-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.recommendation-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+/* Positive recommendation */
+
+.recommendation-card.success {
+  border-left: 4px solid #22c55e;
+  background: #f0fdf4;
+}
+
+/* Warning recommendation */
+
+.recommendation-card.warning {
+  border-left: 4px solid #f59e0b;
+  background: #fffbeb;
+}
+/* =========================
+   RESUME RECOMMENDATIONS
+========================= */
+
+.recommendations-section {
+  margin-top: 32px;
+  width: 100%;
+}
+
+.section-header {
+  margin-bottom: 18px;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.section-header p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recommendation-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  padding: 16px 18px;
+
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+
+  background: #ffffff;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.recommendation-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* Icon */
+
+.recommendation-icon {
+  width: 30px;
+  height: 30px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Text */
+
+.recommendation-content {
+  flex: 1;
+}
+
+.recommendation-content p {
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.55;
+
+  color: #334155;
+}
+
+/* Success */
+
+.recommendation-card.success {
+  border-left: 4px solid #22c55e;
+}
+
+.recommendation-card.success .recommendation-icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* Warning */
+
+.recommendation-card.warning {
+  border-left: 4px solid #f59e0b;
+}
+
+.recommendation-card.warning .recommendation-icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+/* =========================
+   JOB ROLE MATCHING
+========================= */
+
+.job-matching-section {
+  margin-top: 35px;
+}
+
+.job-matching-section .section-header {
+  margin-bottom: 20px;
+}
+
+.job-matching-section .section-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.job-matching-section .section-header p {
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.job-matches-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.job-match-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.job-match-card:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Header */
+
+.job-match-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.job-match-header h3 {
+  margin: 5px 0 0;
+  font-size: 18px;
+}
+
+.job-rank {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.match-percentage {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Progress */
+
+.match-bar {
+  width: 100%;
+  height: 8px;
+
+  margin: 16px 0 20px;
+
+  background: #e2e8f0;
+
+  border-radius: 10px;
+
+  overflow: hidden;
+}
+
+.match-progress {
+  height: 100%;
+
+  background: #22c55e;
+
+  border-radius: 10px;
+
+  transition: width 0.5s ease;
+}
+
+/* Skills */
+
+.job-skills {
+  margin-top: 16px;
+}
+
+.job-skills h4 {
+  margin: 0 0 10px;
+
+  font-size: 13px;
+
+  color: #475569;
+}
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.matched-skill,
+.missing-skill {
+  padding: 5px 9px;
+
+  border-radius: 6px;
+
+  font-size: 12px;
+}
+
+/* Matched */
+
+.matched-skill {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Missing */
+
+.missing-skill {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.no-skills {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.all-skills {
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+  .job-matches-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+/* =========================
+   ROLE COLORS
+========================= */
+
+.role-software-developer {
+  border-top: 4px solid #3b82f6;
+}
+
+.role-backend-developer {
+  border-top: 4px solid #8b5cf6;
+}
+
+.role-data-analyst {
+  border-top: 4px solid #14b8a6;
+}
+
+.role-frontend-developer {
+  border-top: 4px solid #ec4899;
+}
+
+.role-data-scientist {
+  border-top: 4px solid #6366f1;
+}
+
+.role-devops-engineer {
+  border-top: 4px solid #f97316;
+}
+.role-software-developer .match-percentage {
+  color: #3b82f6;
+}
+
+.role-backend-developer .match-percentage {
+  color: #8b5cf6;
+}
+
+.role-data-analyst .match-percentage {
+  color: #14b8a6;
+}
+
+.role-frontend-developer .match-percentage {
+  color: #ec4899;
+}
+
+.role-data-scientist .match-percentage {
+  color: #6366f1;
+}
+
+.role-devops-engineer .match-percentage {
+  color: #f97316;
 }
