@@ -1,21 +1,37 @@
 import { useEffect, useState } from "react";
 
 function DashboardPage() {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [resume, setResume] = useState<any>(null);
+  const [selectedFile, setSelectedFile] =
+    useState<File | null>(null);
 
-  const [skills, setSkills] = useState<string[]>([]);
-  const [education, setEducation] = useState<string[]>([]);
-  const [projects, setProjects] = useState<string[]>([]);
-  const [experience, setExperience] = useState<string[]>([]);
-  const [certifications, setCertifications] = useState<string[]>([]);
+  const [resume, setResume] =
+    useState<any>(null);
 
-  const [score, setScore] = useState<number | null>(null);
+  const [skills, setSkills] =
+    useState<string[]>([]);
+
+  const [education, setEducation] =
+    useState<string[]>([]);
+
+  const [projects, setProjects] =
+    useState<string[]>([]);
+
+  const [experience, setExperience] =
+    useState<string[]>([]);
+
+  const [certifications, setCertifications] =
+    useState<string[]>([]);
+
+  const [score, setScore] =
+    useState<number | null>(null);
 
   const [recommendations, setRecommendations] =
     useState<string[]>([]);
 
   const [jobMatches, setJobMatches] =
+    useState<any[]>([]);
+
+  const [learningRecommendations, setLearningRecommendations] =
     useState<any[]>([]);
 
 
@@ -59,59 +75,75 @@ function DashboardPage() {
     const token =
       localStorage.getItem("token");
 
-    const response = await fetch(
-      "http://localhost:5000/upload-resume",
-      {
-        method: "POST",
+    try {
+      const response = await fetch(
+        "http://localhost:5000/upload-resume",
+        {
+          method: "POST",
 
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
 
-        body: formData,
+          body: formData,
+        }
+      );
+
+      const data =
+        await response.json();
+
+      alert(data.message);
+
+      if (data.success) {
+
+        setSkills(
+          data.skills || []
+        );
+
+        setEducation(
+          data.education || []
+        );
+
+        setProjects(
+          data.projects || []
+        );
+
+        setExperience(
+          data.experience || []
+        );
+
+        setCertifications(
+          data.certifications || []
+        );
+
+        setScore(
+          data.score
+        );
+
+        setRecommendations(
+          data.recommendations || []
+        );
+
+        setJobMatches(
+          data.jobMatches || []
+        );
+
+        setLearningRecommendations(
+          data.learningRecommendations || []
+        );
+
+        fetchResume();
       }
-    );
 
-    const data =
-      await response.json();
-
-    alert(data.message);
-
-    if (data.success) {
-
-      setSkills(
-        data.skills || []
+    } catch (error) {
+      console.error(
+        "Resume upload error:",
+        error
       );
 
-      setEducation(
-        data.education || []
+      alert(
+        "Failed to upload resume"
       );
-
-      setProjects(
-        data.projects || []
-      );
-
-      setExperience(
-        data.experience || []
-      );
-
-      setCertifications(
-        data.certifications || []
-      );
-
-      setScore(
-        data.score
-      );
-
-      setRecommendations(
-        data.recommendations || []
-      );
-
-      setJobMatches(
-        data.jobMatches || []
-      );
-
-      fetchResume();
     }
   }
 
@@ -122,86 +154,123 @@ function DashboardPage() {
     const token =
       localStorage.getItem("token");
 
-    const response = await fetch(
-      "http://localhost:5000/my-resume",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+    try {
+
+      const response = await fetch(
+        "http://localhost:5000/my-resume",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data =
+        await response.json();
+
+      if (data.success) {
+
+        setResume(
+          data.resume
+        );
+
+
+        // Skills
+
+        setSkills(
+          data.resume.skills
+            ? data.resume.skills.split(", ")
+            : []
+        );
+
+
+        // Education
+
+        setEducation(
+          data.resume.education
+            ? data.resume.education.split(", ")
+            : []
+        );
+
+
+        // Projects
+
+        setProjects(
+          data.resume.projects
+            ? data.resume.projects.split(", ")
+            : []
+        );
+
+
+        // Experience
+
+        setExperience(
+          data.resume.experience
+            ? data.resume.experience.split(", ")
+            : []
+        );
+
+
+        // Certifications
+
+        setCertifications(
+          data.resume.certifications
+            ? data.resume.certifications.split(", ")
+            : []
+        );
+
+
+        // Score
+
+        setScore(
+          data.resume.score
+        );
+
+
+        // Recommendations
+
+        setRecommendations(
+          data.resume.recommendations
+            ? data.resume.recommendations.split(" || ")
+            : []
+        );
+
+
+        // Job Matches
+
+        setJobMatches(() => {
+
+          if (!data.resume.job_matches) {
+            return [];
+          }
+
+          try {
+
+            return JSON.parse(
+              data.resume.job_matches
+            );
+
+          } catch (error) {
+
+            console.error(
+              "Failed to parse saved job matches:",
+              error
+            );
+
+            return [];
+          }
+
+        });
+
       }
-    );
 
-    const data =
-      await response.json();
+    } catch (error) {
 
-    if (data.success) {
-
-      setResume(
-        data.resume
+      console.error(
+        "Failed to fetch resume:",
+        error
       );
 
-
-      setSkills(
-        data.resume.skills
-          ? data.resume.skills.split(", ")
-          : []
-      );
-
-
-      setEducation(
-        data.resume.education
-          ? data.resume.education.split(", ")
-          : []
-      );
-
-
-      setProjects(
-        data.resume.projects
-          ? data.resume.projects.split(", ")
-          : []
-      );
-
-
-      setExperience(
-        data.resume.experience
-          ? data.resume.experience.split(", ")
-          : []
-      );
-
-
-      setCertifications(
-        data.resume.certifications
-          ? data.resume.certifications.split(", ")
-          : []
-      );
-
-setScore(data.resume.score);
-
-setRecommendations(
-  data.resume.recommendations
-    ? data.resume.recommendations.split(" || ")
-    : []
-);
-setJobMatches(() => {
-  if (!data.resume.job_matches) {
-    return [];
-  }
-
-  try {
-    return JSON.parse(data.resume.job_matches);
-  } catch (error) {
-    console.error(
-      "Failed to parse saved job matches:",
-      error
-    );
-
-    return [];
-  }
-});
-
-      // Job matches are currently generated
-      // during upload, so we leave this unchanged
-      // until we store them in PostgreSQL.
     }
   }
 
@@ -236,7 +305,16 @@ setJobMatches(() => {
             "/login";
         }
 
+      })
+      .catch((error) => {
+
+        console.error(
+          "Authentication error:",
+          error
+        );
+
       });
+
 
     fetchResume();
 
@@ -250,34 +328,48 @@ setJobMatches(() => {
     const token =
       localStorage.getItem("token");
 
-    const response = await fetch(
-      "http://localhost:5000/my-resume/file",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+    try {
 
-    if (!response.ok) {
+      const response = await fetch(
+        "http://localhost:5000/my-resume/file",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+
+        alert(
+          "Could not open resume"
+        );
+
+        return;
+      }
+
+      const blob =
+        await response.blob();
+
+      const fileUrl =
+        URL.createObjectURL(blob);
+
+      window.open(
+        fileUrl,
+        "_blank"
+      );
+
+    } catch (error) {
+
+      console.error(
+        "Error opening resume:",
+        error
+      );
 
       alert(
         "Could not open resume"
       );
-
-      return;
     }
-
-    const blob =
-      await response.blob();
-
-    const fileUrl =
-      URL.createObjectURL(blob);
-
-    window.open(
-      fileUrl,
-      "_blank"
-    );
   }
 
 
@@ -286,6 +378,7 @@ setJobMatches(() => {
   return (
 
     <div className="dashboard">
+
 
       {/* ==================== HEADER ==================== */}
 
@@ -401,6 +494,7 @@ setJobMatches(() => {
       {score !== null && (
 
         <div className="analysis-section">
+
 
           <h2 className="section-title">
             📊 Resume Analysis
@@ -720,6 +814,7 @@ setJobMatches(() => {
 
             <div className="job-matching-section">
 
+
               <div className="section-header">
 
                 <h2>
@@ -727,12 +822,13 @@ setJobMatches(() => {
                 </h2>
 
                 <p>
-                  Based on the skills detected
-                  in your resume
+                  Based on the skills detected in your resume
                 </p>
 
               </div>
 
+
+              {/* ================= JOB ROLES ================= */}
 
               <div className="job-matches-grid">
 
@@ -747,7 +843,7 @@ setJobMatches(() => {
                     >
 
 
-                      {/* JOB HEADER */}
+                      {/* Job Header */}
 
                       <div className="job-match-header">
 
@@ -771,7 +867,7 @@ setJobMatches(() => {
                       </div>
 
 
-                      {/* PROGRESS BAR */}
+                      {/* Progress Bar */}
 
                       <div className="match-bar">
 
@@ -785,14 +881,13 @@ setJobMatches(() => {
                       </div>
 
 
-                      {/* MATCHED SKILLS */}
+                      {/* Matched Skills */}
 
                       <div className="job-skills">
 
                         <h4>
                           Matched Skills
                         </h4>
-
 
                         <div className="skill-tags">
 
@@ -813,7 +908,7 @@ setJobMatches(() => {
 
                           ) : (
 
-                            <span className="no-skills">
+                            <span>
                               None
                             </span>
 
@@ -824,14 +919,13 @@ setJobMatches(() => {
                       </div>
 
 
-                      {/* MISSING SKILLS */}
+                      {/* Missing Skills */}
 
                       <div className="job-skills">
 
                         <h4>
                           Skills to Improve
                         </h4>
-
 
                         <div className="skill-tags">
 
@@ -869,6 +963,102 @@ setJobMatches(() => {
                 )}
 
               </div>
+
+
+              {/* ================================================= */}
+              {/*              LEARNING RECOMMENDATIONS              */}
+              {/* ================================================= */}
+
+              {learningRecommendations.length > 0 && (
+
+                <div className="learning-section">
+
+
+                  <div className="section-header">
+
+                    <h2>
+                      📚 What You Should Learn Next
+                    </h2>
+
+                    <p>
+                      Build the skills you're missing for your
+                      recommended job roles.
+                    </p>
+
+                  </div>
+
+
+                  <div className="learning-grid">
+
+                    {learningRecommendations.map(
+                      (item) => (
+
+                        <div
+                          className="learning-card"
+                          key={item.skill}
+                        >
+
+
+                          <div className="learning-icon">
+  {item.skill === "React"
+    ? "⚛️"
+    : item.skill === "Node.js"
+    ? "🟢"
+    : item.skill === "REST APIs"
+    ? "🔗"
+    : item.skill === "Statistics"
+    ? "📊"
+    : item.skill === "Data Analysis"
+    ? "📈"
+    : item.skill === "Docker"
+    ? "🐳"
+    : item.skill === "AWS"
+    ? "☁️"
+    : item.skill === "CI/CD"
+    ? "⚙️"
+    : item.skill === "Excel"
+    ? "📗"
+    : item.skill === "Power BI"
+    ? "📊"
+    : item.skill === "Tableau"
+    ? "📉"
+    : "📚"}
+</div>
+
+
+                          <div className="learning-content">
+
+                            <h3>
+                              {item.skill}
+                            </h3>
+
+
+                            <p>
+                              {item.description}
+                            </p>
+
+
+                            <a
+                              href={item.resource}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="learning-button"
+                            >
+                              Start Learning →
+                            </a>
+
+                          </div>
+
+                        </div>
+
+                      )
+                    )}
+
+                  </div>
+
+                </div>
+
+              )}
 
             </div>
 

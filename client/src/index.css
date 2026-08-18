@@ -877,3 +877,372 @@ button:hover {
 .role-devops-engineer .match-percentage {
   color: #f97316;
 }
+/* =========================
+   LEARNING RECOMMENDATIONS
+========================= */
+
+/* =========================================
+   LEARNING RECOMMENDATIONS
+========================================= */
+
+.learning-section {
+  margin-top: 35px;
+  padding-top: 10px;
+}
+
+.learning-section .section-header {
+  margin-bottom: 22px;
+}
+
+.learning-section .section-header h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #0f172a;
+}
+
+.learning-section .section-header p {
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 15px;
+}
+
+
+/* =========================================
+   LEARNING GRID
+========================================= */
+
+.learning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+
+/* =========================================
+   LEARNING CARD
+========================================= */
+
+.learning-card {
+  position: relative;
+
+  display: flex;
+  gap: 16px;
+
+  padding: 22px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.05);
+
+  overflow: hidden;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+
+/* Colored line on left */
+
+.learning-card::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 0;
+  bottom: 0;
+
+  width: 5px;
+
+  background: #6366f1;
+}
+
+
+/* Hover */
+
+.learning-card:hover {
+  transform: translateY(-4px);
+
+  box-shadow:
+    0 12px 25px rgba(15, 23, 42, 0.10);
+
+  border-color: #c7d2fe;
+}
+
+
+/* =========================================
+   ICON
+========================================= */
+
+.learning-icon {
+  width: 52px;
+  height: 52px;
+
+  min-width: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 14px;
+
+  background: #eef2ff;
+
+  font-size: 24px;
+}
+
+
+/* =========================================
+   CONTENT
+========================================= */
+
+.learning-content {
+  flex: 1;
+}
+
+.learning-content h3 {
+  margin: 0 0 8px;
+
+  font-size: 18px;
+
+  color: #0f172a;
+}
+
+.learning-content p {
+  margin: 0 0 16px;
+
+  color: #64748b;
+
+  font-size: 14px;
+
+  line-height: 1.55;
+}
+
+
+/* =========================================
+   BUTTON
+========================================= */
+
+.learning-button {
+  display: inline-flex;
+
+  align-items: center;
+
+  padding: 8px 14px;
+
+  border-radius: 8px;
+
+  background: #6366f1;
+
+  color: white;
+
+  text-decoration: none;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.learning-button:hover {
+  transform: translateX(2px);
+  opacity: 0.9;
+}
+
+
+/* =========================================
+   DIFFERENT SKILL COLORS
+========================================= */
+
+/* React */
+
+.learning-card:has(h3:first-of-type) {
+  --skill-color: #6366f1;
+}
+
+
+/* React */
+
+.learning-card:has(h3) .learning-icon {
+  background: #eef2ff;
+}
+
+
+/* Node.js */
+
+.learning-card:has(h3) {
+  --skill-color: #6366f1;
+}
+
+
+/* =========================================
+   SKILL-SPECIFIC COLORS
+========================================= */
+
+.learning-card:nth-child(1)::before {
+  background: #61dafb;
+}
+
+.learning-card:nth-child(1) .learning-icon {
+  background: #e0f7ff;
+}
+
+.learning-card:nth-child(1) .learning-button {
+  background: #0891b2;
+}
+
+
+.learning-card:nth-child(2)::before {
+  background: #22c55e;
+}
+
+.learning-card:nth-child(2) .learning-icon {
+  background: #dcfce7;
+}
+
+.learning-card:nth-child(2) .learning-button {
+  background: #16a34a;
+}
+
+
+.learning-card:nth-child(3)::before {
+  background: #f97316;
+}
+
+.learning-card:nth-child(3) .learning-icon {
+  background: #ffedd5;
+}
+
+.learning-card:nth-child(3) .learning-button {
+  background: #ea580c;
+}
+
+
+.learning-card:nth-child(4)::before {
+  background: #8b5cf6;
+}
+
+.learning-card:nth-child(4) .learning-icon {
+  background: #ede9fe;
+}
+
+.learning-card:nth-child(4) .learning-button {
+  background: #7c3aed;
+}
+
+
+.learning-card:nth-child(5)::before {
+  background: #06b6d4;
+}
+
+.learning-card:nth-child(5) .learning-icon {
+  background: #cffafe;
+}
+
+.learning-card:nth-child(5) .learning-button {
+  background: #0891b2;
+}
+
+
+.learning-card:nth-child(6)::before {
+  background: #f59e0b;
+}
+
+.learning-card:nth-child(6) .learning-icon {
+  background: #fef3c7;
+}
+
+.learning-card:nth-child(6) .learning-button {
+  background: #d97706;
+}
+
+
+.learning-card:nth-child(7)::before {
+  background: #2563eb;
+}
+
+.learning-card:nth-child(7) .learning-icon {
+  background: #dbeafe;
+}
+
+.learning-card:nth-child(7) .learning-button {
+  background: #2563eb;
+}
+
+
+.learning-card:nth-child(8)::before {
+  background: #ec4899;
+}
+
+.learning-card:nth-child(8) .learning-icon {
+  background: #fce7f3;
+}
+
+.learning-card:nth-child(8) .learning-button {
+  background: #db2777;
+}
+
+
+.learning-card:nth-child(9)::before {
+  background: #16a34a;
+}
+
+.learning-card:nth-child(9) .learning-icon {
+  background: #dcfce7;
+}
+
+.learning-card:nth-child(9) .learning-button {
+  background: #15803d;
+}
+
+
+.learning-card:nth-child(10)::before {
+  background: #f97316;
+}
+
+.learning-card:nth-child(10) .learning-icon {
+  background: #ffedd5;
+}
+
+.learning-card:nth-child(10) .learning-button {
+  background: #ea580c;
+}
+
+
+.learning-card:nth-child(11)::before {
+  background: #14b8a6;
+}
+
+.learning-card:nth-child(11) .learning-icon {
+  background: #ccfbf1;
+}
+
+.learning-card:nth-child(11) .learning-button {
+  background: #0f766e;
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .learning-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .learning-card {
+    padding: 18px;
+  }
+
+}

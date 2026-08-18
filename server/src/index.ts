@@ -16,6 +16,7 @@ import { educationKeywords } from "./utils/education";
 import { generateRecommendations } from "./utils/recommendations";
 import authMiddleware from "./middleware/authMiddleware";
 import { matchJobRoles } from "./utils/jobMatcher";
+import { getLearningRecommendations } from "./utils/learningMatcher";
 
 const app = express();
 const PORT = 5000;
@@ -238,7 +239,23 @@ const jobMatches = matchJobRoles(foundSkills);
 
 console.log("🎯 Job Role Matches:");
 console.log(jobMatches);
+// ==================== LEARNING RECOMMENDATIONS ====================
 
+const allMissingSkills = [
+  ...new Set(
+    jobMatches.flatMap(
+      (job) => job.missingSkills
+    )
+  ),
+];
+
+const learningRecommendations =
+  getLearningRecommendations(
+    allMissingSkills
+  );
+
+console.log("📚 Learning Recommendations:");
+console.log(learningRecommendations);
       // ==================== EDUCATION DETECTION ====================
 
       const foundEducation =
@@ -392,6 +409,8 @@ const recommendationsText =
         score: resumeScore,
         recommendations: recommendations,
         jobMatches: jobMatches,
+        learningRecommendations:
+  learningRecommendations,
       });
 
     } catch (error) {
