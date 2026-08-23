@@ -34,7 +34,8 @@ function DashboardPage() {
   const [learningRecommendations, setLearningRecommendations] =
     useState<any[]>([]);
 
-
+const [skillPriorities, setSkillPriorities] =
+  useState<any[]>([]);
   // ==================== LOGOUT ====================
 
   function handleLogout() {
@@ -131,6 +132,9 @@ function DashboardPage() {
         setLearningRecommendations(
           data.learningRecommendations || []
         );
+        setSkillPriorities(
+  data.skillPriorities || []
+);
 
         fetchResume();
       }
@@ -263,6 +267,58 @@ function DashboardPage() {
         });
 
       }
+      // ==================== SKILL PRIORITIES ====================
+
+setSkillPriorities(() => {
+
+  if (!data.resume.skill_priorities) {
+    return [];
+  }
+
+  try {
+
+    return typeof data.resume.skill_priorities === "string"
+      ? JSON.parse(data.resume.skill_priorities)
+      : data.resume.skill_priorities;
+
+  } catch (error) {
+
+    console.error(
+      "Failed to parse saved skill priorities:",
+      error
+    );
+
+    return [];
+  }
+
+});
+
+
+// ==================== LEARNING RECOMMENDATIONS ====================
+
+setLearningRecommendations(() => {
+
+  if (!data.resume.learning_recommendations) {
+    return [];
+  }
+
+  try {
+
+    return typeof data.resume.learning_recommendations === "string"
+      ? JSON.parse(data.resume.learning_recommendations)
+      : data.resume.learning_recommendations;
+
+  } catch (error) {
+
+    console.error(
+      "Failed to parse saved learning recommendations:",
+      error
+    );
+
+    return [];
+  }
+
+});
 
     } catch (error) {
 
@@ -964,6 +1020,78 @@ function DashboardPage() {
 
               </div>
 
+{/* ================================================= */}
+{/*                 SKILL PRIORITIES                  */}
+{/* ================================================= */}
+
+{skillPriorities.length > 0 && (
+
+  <div className="skill-priority-section">
+
+    <div className="section-header">
+
+      <h2>
+        🔥 Your Top Skill Gaps
+      </h2>
+
+      <p>
+        Focus on these skills to improve your
+        job-role matches.
+      </p>
+
+    </div>
+
+
+    <div className="skill-priority-grid">
+
+      {skillPriorities.map((item) => (
+
+        <div
+          className={`priority-card priority-${item.priority.toLowerCase()}`}
+          key={item.skill}
+        >
+
+          <div className="priority-header">
+
+            <h3>
+              {item.skill}
+            </h3>
+
+            <span className="priority-badge">
+              {item.priority}
+            </span>
+
+          </div>
+
+
+          <p className="priority-roles">
+
+            Needed for:
+
+            <strong>
+              {" "}
+              {item.roles.join(", ")}
+            </strong>
+
+          </p>
+
+
+          <p className="priority-count">
+
+            Required by {item.roleCount} job role
+            {item.roleCount > 1 ? "s" : ""}
+
+          </p>
+
+        </div>
+
+      ))}
+
+    </div>
+
+  </div>
+
+)}
 
               {/* ================================================= */}
               {/*              LEARNING RECOMMENDATIONS              */}

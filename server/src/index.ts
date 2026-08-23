@@ -17,6 +17,7 @@ import { generateRecommendations } from "./utils/recommendations";
 import authMiddleware from "./middleware/authMiddleware";
 import { matchJobRoles } from "./utils/jobMatcher";
 import { getLearningRecommendations } from "./utils/learningMatcher";
+import { calculateSkillPriority } from "./utils/skillPriority";
 
 const app = express();
 const PORT = 5000;
@@ -249,9 +250,21 @@ const allMissingSkills = [
   ),
 ];
 
+// ==================== SKILL PRIORITY ====================
+
+const skillPriorities =
+  calculateSkillPriority(jobMatches);
+
+console.log("🔥 Skill Priorities:");
+console.log(skillPriorities);
+
+
+// ==================== LEARNING RECOMMENDATIONS ====================
+
 const learningRecommendations =
   getLearningRecommendations(
-    allMissingSkills
+    allMissingSkills,
+    skillPriorities
   );
 
 console.log("📚 Learning Recommendations:");
@@ -351,36 +364,43 @@ const recommendationsText =
 
       // ==================== SAVE TO DATABASE ====================
 
-      await pool.query(
-        `INSERT INTO resumes
-        (
-          user_id,
-          filename,
-          filepath,
-          skills,
-          education,
-          projects,
-          experience,
-          certifications,
-          score,
-          recommendations,
-          job_matches
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-        [
-          userId,
-          req.file.originalname,
-          req.file.path,
-          skillsText,
-          educationText,
-          projectsText,
-          experienceText,
-          certificationsText,
-          resumeScore,
-          recommendationsText,
-          jobMatchesText
-        ]
-      );
+await pool.query(
+  `INSERT INTO resumes 
+  (
+    user_id,
+    filename,
+    filepath,
+    skills,
+    education,
+    projects,
+    experience,
+    certifications,
+    score,
+    recommendations,
+    job_matches,
+    skill_priorities,
+    learning_recommendations
+  )
+  VALUES (
+    $1, $2, $3, $4, $5, $6, $7,
+    $8, $9, $10, $11, $12, $13
+  )`,
+  [
+    userId,
+    req.file.originalname,
+    req.file.path,
+    skillsText,
+    educationText,
+    projectsText,
+    experienceText,
+    certificationsText,
+    resumeScore,
+    recommendations.join(" || "),
+    JSON.stringify(jobMatches),
+    JSON.stringify(skillPriorities),
+    JSON.stringify(learningRecommendations),
+  ]
+);
 
 
       console.log(
@@ -411,6 +431,8 @@ const recommendationsText =
         jobMatches: jobMatches,
         learningRecommendations:
   learningRecommendations,
+  skillPriorities:
+  skillPriorities,
       });
 
     } catch (error) {
