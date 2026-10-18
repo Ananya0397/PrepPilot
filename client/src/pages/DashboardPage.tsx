@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
 
 function DashboardPage() {
   const [selectedFile, setSelectedFile] =
@@ -36,6 +37,9 @@ function DashboardPage() {
 
 const [skillPriorities, setSkillPriorities] =
   useState<any[]>([]);
+  const [aiFeedback, setAiFeedback] = useState<string>("");
+  const [isUploading, setIsUploading] = useState(false);
+
   // ==================== LOGOUT ====================
 
   function handleLogout() {
@@ -60,6 +64,7 @@ const [skillPriorities, setSkillPriorities] =
 
   // ==================== UPLOAD RESUME ====================
 
+ 
   async function handleUpload() {
     if (!selectedFile) {
       alert("Please select a resume first");
@@ -67,87 +72,66 @@ const [skillPriorities, setSkillPriorities] =
     }
 
     const formData = new FormData();
+    formData.append("resume", selectedFile);
 
-    formData.append(
-      "resume",
-      selectedFile
-    );
+    const token = localStorage.getItem("token");
 
-    const token =
-      localStorage.getItem("token");
+    // Show the spinner immediately
+    setIsUploading(true);
 
     try {
       const response = await fetch(
         "http://localhost:5000/upload-resume",
         {
           method: "POST",
-
           headers: {
             Authorization: `Bearer ${token}`,
           },
-
           body: formData,
         }
       );
 
-      const data =
-        await response.json();
+      const data = await response.json();
 
-      alert(data.message);
-
-      if (data.success) {
-
-        setSkills(
-          data.skills || []
+      if (!response.ok || !data.success) {
+        alert(
+          data.message ||
+            "Failed to upload and analyze resume"
         );
-
-        setEducation(
-          data.education || []
-        );
-
-        setProjects(
-          data.projects || []
-        );
-
-        setExperience(
-          data.experience || []
-        );
-
-        setCertifications(
-          data.certifications || []
-        );
-
-        setScore(
-          data.score
-        );
-
-        setRecommendations(
-          data.recommendations || []
-        );
-
-        setJobMatches(
-          data.jobMatches || []
-        );
-
-        setLearningRecommendations(
-          data.learningRecommendations || []
-        );
-        setSkillPriorities(
-  data.skillPriorities || []
-);
-
-        fetchResume();
+        return;
       }
 
-    } catch (error) {
-      console.error(
-        "Resume upload error:",
-        error
+      // Update resume analysis
+      setSkills(data.skills || []);
+      setEducation(data.education || []);
+      setProjects(data.projects || []);
+      setExperience(data.experience || []);
+      setCertifications(data.certifications || []);
+      setScore(data.score ?? null);
+      setRecommendations(data.recommendations || []);
+      setJobMatches(data.jobMatches || []);
+      setLearningRecommendations(
+        data.learningRecommendations || []
       );
+      setSkillPriorities(data.skillPriorities || []);
+      setAiFeedback(data.aiFeedback || "");
+
+      // Refresh saved resume details
+      await fetchResume();
 
       alert(
-        "Failed to upload resume"
+        data.message ||
+          "Resume uploaded and analyzed successfully!"
       );
+    } catch (error) {
+      console.error("Resume upload error:", error);
+
+      alert(
+        "Failed to upload resume. Please check your backend and try again."
+      );
+    } finally {
+      // Hide the spinner whether upload succeeds or fails
+      setIsUploading(false);
     }
   }
 
@@ -238,8 +222,8 @@ const [skillPriorities, setSkillPriorities] =
             ? data.resume.recommendations.split(" || ")
             : []
         );
-
-
+        setAiFeedback(data.resume?.ai_feedback || "");
+        
         // Job Matches
 
         setJobMatches(() => {
@@ -495,12 +479,29 @@ setLearningRecommendations(() => {
         )}
 
 
-        <button
-          className="primary-button"
-          onClick={handleUpload}
-        >
-          Analyze Resume
-        </button>
+        
+<button
+  className="primary-button"
+  onClick={handleUpload}
+  disabled={isUploading || !selectedFile}
+>
+  {isUploading ? (
+    <>
+      <span className="upload-spinner"></span>
+      Analyzing Resume...
+    </>
+  ) : (
+    "Analyze Resume"
+  )}
+</button>
+
+{isUploading && (
+  <p className="upload-status">
+    Your resume is being analyzed. This may take a little
+    while while we generate your personalized AI feedback.
+  </p>
+)}
+
 
       </div>
 
@@ -728,6 +729,78 @@ setLearningRecommendations(() => {
             </div>
 
           </div>
+          
+
+{/* ==================== AI RESUME FEEDBACK ==================== */}
+
+
+{aiFeedback && (
+  <section className="ai-review-section">
+    {/* Report heading */}
+    <div className="ai-review-header">
+      <div className="ai-review-brand">
+        <div className="ai-review-icon">
+          <span>✦</span>
+        </div>
+
+        <div className="ai-review-heading-text">
+          <span className="ai-review-eyebrow">
+            PREPPILOT / INTELLIGENCE
+          </span>
+
+          <h2>Resume Intelligence</h2>
+
+          <p>
+            Your personalized resume analysis and improvement roadmap.
+          </p>
+        </div>
+      </div>
+
+      <div className="ai-review-status">
+        <span className="ai-status-dot"></span>
+        Analysis complete
+      </div>
+    </div>
+
+    {/* AI report */}
+    <div className="ai-review-card">
+      <div className="ai-review-card-header">
+        <div className="ai-report-label">
+          <span className="ai-report-number">01</span>
+
+          <div>
+            <h3>Resume assessment</h3>
+            <p>Strengths, gaps and actionable insights</p>
+          </div>
+        </div>
+
+        <span className="ai-powered-label">
+          ✦ Gemini powered
+        </span>
+      </div>
+
+      <div className="ai-review-content">
+        <ReactMarkdown>
+          {aiFeedback}
+        </ReactMarkdown>
+      </div>
+
+      <div className="ai-review-footer">
+        <span className="ai-footer-icon">✦</span>
+
+        <p>
+          Your next opportunity starts with your next improvement.
+        </p>
+
+        <span className="ai-footer-label">
+          YOUR ACTION PLAN
+        </span>
+      </div>
+    </div>
+  </section>
+)}
+
+
 
 
           {/* ==================== RECOMMENDATIONS ==================== */}

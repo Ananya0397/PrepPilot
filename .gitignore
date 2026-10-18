@@ -9,3 +9,11 @@ dist/
 
 # Logs
 *.log
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded resumes and user files
+server/uploads/
